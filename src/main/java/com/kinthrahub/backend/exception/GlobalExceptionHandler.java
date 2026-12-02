@@ -1,7 +1,6 @@
 package com.kinthrahub.backend.exception;
 
 import java.time.LocalDateTime;
-
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -10,16 +9,16 @@ import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 
 import jakarta.servlet.http.HttpServletRequest;
-
-import org.springframework.security.authentication.BadCredentialsException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -133,6 +132,20 @@ public class GlobalExceptionHandler {
 	    );
 
 	    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
+	}
+	
+	@ExceptionHandler(NoResourceFoundException.class)
+	public ResponseEntity<ErrorResponse> handleNoResourceFoundException(
+	        NoResourceFoundException exception,
+	        HttpServletRequest request) {
+
+	    ErrorResponse errorResponse = createErrorResponse(
+	            HttpStatus.NOT_FOUND,
+	            "Endpoint not found.",
+	            request);
+
+	    return ResponseEntity.status(HttpStatus.NOT_FOUND)
+	            .body(errorResponse);
 	}
 
 }
