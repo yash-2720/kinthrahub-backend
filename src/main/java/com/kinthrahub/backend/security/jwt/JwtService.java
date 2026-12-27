@@ -28,14 +28,14 @@ public class JwtService {
 		return Keys.hmacShaKeyFor(keyBytes);
 	}
 
-	public String generateToken(UserDetails userDetails) {
+	public String generateToken(UserDetails userDetails, String sessionId ) {
 
 		Date now = new Date();
 
 		String role = userDetails.getAuthorities().stream().findFirst().map(authority -> authority.getAuthority())
 				.orElseThrow(() -> new IllegalStateException("User role not found"));
 
-		return Jwts.builder().subject(userDetails.getUsername()).claim("role", role).issuedAt(now)
+		return Jwts.builder().subject(userDetails.getUsername()).claim("role", role).claim("sessionId", sessionId).issuedAt(now)
 				.expiration(new Date(now.getTime() + jwtExpiration)).signWith(getSigningKey()).compact();
 	}
 
@@ -58,6 +58,10 @@ public class JwtService {
 	public String extractRole(String token) {
 	    return extractClaim(token, claims -> claims.get("role", String.class));
 	}
+	
+	public String extractSessionId(String token) {
+	    return extractClaim(token, claims -> claims.get("sessionId", String.class));
+	}
 
 	public Date extractExpiration(String token) {
 		return extractClaim(token, Claims::getExpiration);
@@ -72,5 +76,8 @@ public class JwtService {
 		String username = extractUsername(token);
 		return ((username.equals(userDetails.getUsername())) && !isTokenExpired(token));
 
+	}
+	public Long getJwtExpiration() {
+	    return jwtExpiration;
 	}
 }

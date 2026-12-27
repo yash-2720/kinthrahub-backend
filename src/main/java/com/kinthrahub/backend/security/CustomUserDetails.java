@@ -55,4 +55,13 @@ public class CustomUserDetails implements UserDetails {
     public boolean isEnabled() {
         return applicationUser.isActive();
     }
+    
+
+    public String getUserId() {
+    	return applicationUser.getUserId();
+    }
+    
+    public ApplicationUser getApplicationUser() {
+        return applicationUser;
+    }
 }
