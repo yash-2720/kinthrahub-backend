@@ -1,7 +1,8 @@
 package com.kinthrahub.backend.authentication;
 
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -34,4 +35,16 @@ public class AuthenticationController {
 //		String str  = new BCryptPasswordEncoder().encode("");
 //		return str;
 //	}
+	
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(
+            @org.springframework.web.bind.annotation.RequestHeader(HttpHeaders.AUTHORIZATION)
+            String authHeader) {
+
+        String token = authHeader.substring("Bearer ".length());
+
+        authenticationService.logout(token);
+
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
 }

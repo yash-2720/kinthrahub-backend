@@ -17,10 +17,10 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
 import com.kinthrahub.backend.security.CustomAccessDeniedHandler;
 import com.kinthrahub.backend.security.CustomAuthenticationEntryPoint;
 import com.kinthrahub.backend.security.jwt.JwtAuthenticationFilter;
@@ -39,9 +39,11 @@ public class SecurityConfig {
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.exceptionHandling(exception -> exception.authenticationEntryPoint(customAuthenticationEntryPoint)
 						.accessDeniedHandler(customAccessDeniedHandler))
-				.authorizeHttpRequests(
-						auth -> auth.requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/authentication/**","/actuator/health")
-								.permitAll().anyRequest().authenticated())
+				.authorizeHttpRequests(auth -> auth
+						.requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/authentication/login",
+								"/actuator/health")
+						.permitAll().requestMatchers("/authentication/logout").authenticated().anyRequest()
+						.authenticated())
 				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
 		return http.build();
@@ -53,13 +55,8 @@ public class SecurityConfig {
 		CorsConfiguration configuration = new CorsConfiguration();
 
 //		configuration.setAllowedOrigins(List.of("http://localhost:4200"));
-		
-		configuration.setAllowedOrigins(
-			    List.of(
-			        "http://localhost:4200",
-			        "http://localhost:4300"
-			    )
-			);
+
+		configuration.setAllowedOrigins(List.of("http://localhost:4200", "http://localhost:4300"));
 		configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
 
 		configuration.setAllowedHeaders(List.of("*"));

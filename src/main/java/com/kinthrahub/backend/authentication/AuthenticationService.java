@@ -6,5 +6,7 @@ import com.kinthrahub.backend.authentication.dto.LoginResponseDTO;
 public interface AuthenticationService {
 	
 	LoginResponseDTO login (LoginRequestDTO request);
+	
+	void logout(String token);
 
 }

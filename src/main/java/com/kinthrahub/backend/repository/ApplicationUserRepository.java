@@ -11,6 +11,10 @@ import org.springframework.stereotype.Repository;
 
 import com.kinthrahub.backend.entity.ApplicationUser;
 
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.repository.query.Param;
+
 @Repository
 public interface ApplicationUserRepository
 		extends JpaRepository<ApplicationUser, String>, JpaSpecificationExecutor<ApplicationUser> {
@@ -26,5 +30,9 @@ public interface ApplicationUserRepository
 			WHERE au.employee.employeeId IN :employeeIds
 			""")
 	List<String> findExistingEmployeeIds(@Param("employeeIds") List<String> employeeIds);
+	
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("SELECT au FROM ApplicationUser au WHERE au.userId = :userId")
+	Optional<ApplicationUser> findByUserIdForUpdate(@Param("userId") String userId);
 
 }
