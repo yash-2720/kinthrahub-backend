@@ -28,14 +28,14 @@ public class JwtService {
 		return Keys.hmacShaKeyFor(keyBytes);
 	}
 
-	public String generateToken(UserDetails userDetails, String sessionId ) {
+	public String generateToken(UserDetails userDetails, String sessionId, String employeeName ) {
 
 		Date now = new Date();
 
 		String role = userDetails.getAuthorities().stream().findFirst().map(authority -> authority.getAuthority())
 				.orElseThrow(() -> new IllegalStateException("User role not found"));
 
-		return Jwts.builder().subject(userDetails.getUsername()).claim("role", role).claim("sessionId", sessionId).issuedAt(now)
+		return Jwts.builder().subject(userDetails.getUsername()).claim("role", role).claim("name", employeeName).claim("sessionId", sessionId).issuedAt(now)
 				.expiration(new Date(now.getTime() + jwtExpiration)).signWith(getSigningKey()).compact();
 	}
 

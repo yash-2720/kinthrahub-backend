@@ -97,8 +97,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 		userSession.setActive(true);
 
 		userSessionRepository.save(userSession);
+		
+		String employeeName = applicationUser.getEmployee().getEmployeeName();
 
-		String token = jwtService.generateToken(user, sessionId);
+		String token = jwtService.generateToken(user, sessionId, employeeName);
 
 		LoginResponseDTO response = new LoginResponseDTO();
 		response.setToken(token);
